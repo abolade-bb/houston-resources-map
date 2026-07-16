@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Houston Community Resources</title>
+
+https://unpkg.com/leaflet@1.9.4/dist/leaflet.css
+
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+}
+
+header{
+background:#d32f2f;
+color:white;
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+#search{
+width:40%;
+padding:10px;
+border:none;
+border-radius:5px;
+}
+
+.container{
+display:flex;
+height:calc(100vh - 70px);
+}
+
+.sidebar{
+width:250px;
+background:#0b1c48;
+color:white;
+padding:20px;
+overflow-y:auto;
+}
+
+.sidebar h3{
+margin-top:20px;
+}
+
+.filter-btn{
+display:block;
+width:100%;
+margin:8px 0;
+padding:12px;
+border:none;
+border-radius:6px;
+background:#132a63;
+color:white;
+cursor:pointer;
+}
+
+.filter-btn:hover{
+background:#1e3c86;
+}
+
+#map{
+flex:1;
+}
+
+.info{
+width:300px;
+padding:15px;
+background:#f5f5f5;
+overflow-y:auto;
+}
+
+.resource-card{
+background:white;
+padding:10px;
+margin-bottom:10px;
+border-radius:8px;
+box-shadow:0 2px 5px rgba(0,0,0,.1);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🏥 Houston Community Resources</h1>
+<input id="search" placeholder="Search resources...">
+</header>
+
+<div class="container">
+
+<div class="sidebar">
+<h3>Categories</h3>
+
+<button class="filter-btn" onclick="filterCategory('All')">All Resources</button>
+<button class="filter-btn" onclick="filterCategory('Hospital')">Hospitals</button>
+<button class="filter-btn" onclick="filterCategory('Food Bank')">Food Banks</button>
+<button class="filter-btn" onclick="filterCategory('Police')">Police</button>
+<button class="filter-btn" onclick="filterCategory('Fire')">Fire</button>
+<button class="filter-btn" onclick="filterCategory('Shelter')">Shelters</button>
+<button class="filter-btn" onclick="filterCategory('Mental Health')">Mental Health</button>
+</div>
+
+<div id="map"></div>
+
+<div class="info">
+<h2>Resources</h2>
+<div id="resourceList"></div>
+</div>
+
+</div>
+
+unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+const resources = [
+
+{
+name:"Houston Methodist Hospital",
+category:"Hospital",
+lat:29.7108,
+lng:-95.3984,
+address:"6565 Fannin St"
+},
+
+{
+name:"Memorial Hermann",
+category:"Hospital",
+lat:29.7085,
+lng:-95.4018,
+address:"6411 Fannin St"
+},
+
+{
+name:"Houston Food Bank",
+category:"Food Bank",
+lat:29.7281,
+lng:-95.2961,
+address:"535 Portwall St"
+},
+
+{
+name:"Target Hunger",
+category:"Food Bank",
+lat:29.7855,
+lng:-95.3021,
+address:"1260 Shotwell St"
+},
+
+{
+name:"HPD Central Station",
+category:"Police",
+lat:29.7604,
+lng:-95.3698,
+address:"61 Riesner St"
+},
+
+{
+name:"HPD South Central",
+category:"Police",
+lat:29.7350,
+lng:-95.3760,
+address:"2202 St Emanuel St"
+},
+
+{
+name:"Fire Station 1",
+category:"Fire",
+lat:29.7544,
+lng:-95.3620,
+address:"410 Bagby St"
+},
+
+{
+name:"Fire Station 8",
+category:"Fire",
+lat:29.7448,
+lng:-95.3907,
+address:"4302 Sanford Rd"
+},
+
+{
+name:"Star of Hope Shelter",
+category:"Shelter",
+lat:29.7486,
+lng:-95.3680,
+address:"1811 Ruiz St"
+},
+
+{
+name:"Salvation Army Shelter",
+category:"Shelter",
+lat:29.7543,
+lng:-95.3669,
+address:"1603 McGowen St"
+},
+
+{
+name:"Legacy Community Health",
+category:"Mental Health",
+lat:29.7324,
+lng:-95.3849,
+address:"1415 California St"
+},
+
+{
+name:"The Harris Center",
+category:"Mental Health",
+lat:29.7882,
+lng:-95.2655,
+address:"9401 Southwest Fwy"
+}
+
+];
+
+const map = L.map('map').setView([29.7604,-95.3698],11);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+attribution:'© OpenStreetMap'
+}
+).addTo(map);
+
+let markers=[];
+
+function loadResources(data){
+
+markers.forEach(m=>map.removeLayer(m));
+markers=[];
+
+const list=document.getElementById("resourceList");
+list.innerHTML="";
+
+data.forEach(resource=>{
+
+const marker=L.marker([resource.lat,resource.lng])
+.addTo(map)
+.bindPopup(`
+<b>${resource.name}</b><br>
+${resource.category}<br>
+${resource.address}
+`);
+
+markers.push(marker);
+
+list.innerHTML+=`
+<div class="resource-card">
+<h4>${resource.name}</h4>
+<p>${resource.category}</p>
+<p>${resource.address}</p>
+</div>
+`;
+
+});
+
+}
+
+loadResources(resources);
+
+function filterCategory(category){
+
+if(category==="All"){
+loadResources(resources);
+return;
+}
+
+const filtered=resources.filter(
+r=>r.category===category
+);
+
+loadResources(filtered);
+}
+
+document.getElementById("search")
+.addEventListener("keyup",function(){
+
+const term=this.value.toLowerCase();
+
+const filtered=resources.filter(r=>
+r.name.toLowerCase().includes(term) ||
+r.category.toLowerCase().includes(term)
+);
+
+loadResources(filtered);
+
+});
+
+</script>
+
+</body>
+</html>
